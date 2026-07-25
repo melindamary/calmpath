@@ -180,10 +180,14 @@ async function callGeminiApi({ action, note }) {
   const uniqueModels = [...new Set(modelsToTry)];
 
   for (const model of uniqueModels) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
       const response = await fetch(url, {
         method: 'POST',
+        signal: controller.signal,
         headers: {
           'Content-Type': 'application/json',
         },
@@ -204,6 +208,8 @@ async function callGeminiApi({ action, note }) {
         }),
       });
 
+      clearTimeout(timeoutId);
+
       if (!response.ok) {
         continue;
       }
@@ -215,7 +221,8 @@ async function callGeminiApi({ action, note }) {
         return text;
       }
     } catch {
-      // Quiet fallback
+      clearTimeout(timeoutId);
+      // Quiet fallback — try next model.
     }
   }
 
@@ -235,5 +242,3 @@ export async function generateAssistantReply(input) {
 
   return aiReply || buildFallbackReply(validated);
 }
-
-
