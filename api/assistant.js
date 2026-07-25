@@ -1,7 +1,10 @@
 import { generateAssistantReply } from '../server/assistantService.js';
 
-export default async function handler(req, res) {
-  // Set CORS headers for Vercel serverless environment
+/**
+ * Sets permissive CORS headers for Vercel Serverless Function responses.
+ * @param {Object} res - HTTP response object.
+ */
+function setCorsHeaders(res) {
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
@@ -9,6 +12,17 @@ export default async function handler(req, res) {
     'Access-Control-Allow-Headers',
     'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
   );
+}
+
+/**
+ * Vercel Serverless Function entry point for POST /api/assistant.
+ *
+ * @param {Object} req - HTTP request object.
+ * @param {Object} res - HTTP response object.
+ * @returns {Promise<void>}
+ */
+export default async function handler(req, res) {
+  setCorsHeaders(res);
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -29,3 +43,4 @@ export default async function handler(req, res) {
     });
   }
 }
+

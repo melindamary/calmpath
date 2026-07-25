@@ -3,24 +3,40 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const allowedActions = new Set(['support', 'script', 'resource']);
+const ALLOWED_ACTIONS = new Set(['support', 'script', 'resource']);
 
-class ValidationError extends Error {
+/**
+ * Custom error class for API input validation errors.
+ */
+export class ValidationError extends Error {
+  /**
+   * @param {string} message - Validation error description.
+   */
   constructor(message) {
     super(message);
     this.name = 'ValidationError';
   }
 }
 
-function sanitizeNote(note) {
+/**
+ * Sanitizes and enforces length boundaries on user prompt notes.
+ * Provides action-aware default prompts for zero-typing interaction.
+ *
+ * @param {string} [note] - User note context string.
+ * @param {string} [action='support'] - Selected action identifier.
+ * @returns {string} Sanitized prompt note string.
+ * @throws {ValidationError} If note exceeds maximum character limits.
+ */
+function sanitizeNote(note, action = 'support') {
   const trimmed = typeof note === 'string' ? note.trim() : '';
 
   if (!trimmed) {
-    throw new ValidationError('Please share a few words about what you need so the assistant can help.');
-  }
-
-  if (trimmed.length < 3) {
-    throw new ValidationError('Please share a little more context so the assistant can help.');
+    const defaultNotes = {
+      support: 'I need immediate grounding support for a high-stress moment.',
+      script: 'I need a clear, calm spoken de-escalation script.',
+      resource: 'I need practical steps and recovery guidance.',
+    };
+    return defaultNotes[action] || defaultNotes.support;
   }
 
   if (trimmed.length > 280) {
@@ -30,17 +46,32 @@ function sanitizeNote(note) {
   return trimmed;
 }
 
+/**
+ * Validates action type and sanitizes payload notes for assistant processing.
+ *
+ * @param {Object} input - Incoming API request payload.
+ * @param {string} input.action - Requested support action ('support' | 'script' | 'resource').
+ * @param {string} [input.note] - Optional user context string.
+ * @returns {{ action: string, note: string }} Validated payload object.
+ * @throws {ValidationError} If action is invalid or payload exceeds constraints.
+ */
 export function validateAssistantInput({ action, note }) {
-  if (typeof action !== 'string' || !allowedActions.has(action)) {
+  if (typeof action !== 'string' || !ALLOWED_ACTIONS.has(action)) {
     throw new ValidationError('Please choose a valid support action.');
   }
 
   return {
     action,
-    note: sanitizeNote(note),
+    note: sanitizeNote(note, action),
   };
 }
 
+/**
+ * Generates a structured fallback response when API keys or network calls are unavailable.
+ *
+ * @param {{ action: string, note: string }} input - Validated action and note object.
+ * @returns {string} Action-tailored structured response string.
+ */
 function buildFallbackReply({ action, note }) {
   const normalized = note.toLowerCase();
   const isUrgent = normalized.includes('panic') || normalized.includes('unsafe') || normalized.includes('urge') || normalized.includes('craving');
@@ -66,7 +97,6 @@ function buildFallbackReply({ action, note }) {
     ].join('\n\n');
   }
 
-  // action === 'resource'
   return [
     `Practical Guidance (For "${note}"):`,
     'Recommended Focus: Prioritize immediate physical and emotional safety before making any decisions.',
@@ -74,10 +104,16 @@ function buildFallbackReply({ action, note }) {
     ' 1. Reach out to a trusted peer, sponsor, or family member.',
     ' 2. Change your physical environment (go outside or move to a quiet room).',
     ' 3. Engage in a low-cognitive-load activity like walking or listening to calming audio.',
-    'Safety Reminder: If you or someone you care for is in crisis, call or text the 988 Suicide & Crisis Lifeline immediately.',
+    'Safety Reminder: If you or someone you care for is in crisis, call DISHA Kerala 1056 or Tele-MANAS 14416 immediately.',
   ].join('\n\n');
 }
 
+/**
+ * Constructs system instructions tailored to the selected recovery action.
+ *
+ * @param {string} action - Action identifier.
+ * @returns {string} Formatted system prompt instruction.
+ */
 function getSystemInstruction(action) {
   switch (action) {
     case 'support':
@@ -117,6 +153,12 @@ function getSystemInstruction(action) {
   }
 }
 
+/**
+ * Invokes Google Gemini REST API with multi-model fallback resolution.
+ *
+ * @param {{ action: string, note: string }} input - Validated input payload.
+ * @returns {Promise<string|null>} Resolved AI response string, or null on failure.
+ */
 async function callGeminiApi({ action, note }) {
   if (!GEMINI_API_KEY) {
     console.warn('GEMINI_API_KEY is not defined in environment variables. Using dynamic fallback response.');
@@ -180,10 +222,18 @@ async function callGeminiApi({ action, note }) {
   return null;
 }
 
+/**
+ * Primary entry point for assistant reply generation.
+ * Validates input, attempts Gemini API generation, and falls back gracefully if unreachable.
+ *
+ * @param {Object} input - Incoming payload.
+ * @returns {Promise<string>} Structured assistant reply text.
+ */
 export async function generateAssistantReply(input) {
   const validated = validateAssistantInput(input);
   const aiReply = await callGeminiApi(validated);
 
   return aiReply || buildFallbackReply(validated);
 }
+
 

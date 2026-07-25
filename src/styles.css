@@ -152,6 +152,18 @@ textarea::placeholder {
   cursor: wait;
 }
 
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.result-card h2 {
+  margin: 0;
+}
+
 .result-card p {
   margin: 0;
   color: #dce8f5;
@@ -161,7 +173,144 @@ textarea::placeholder {
   font-size: 1rem;
 }
 
+.audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.audio-button {
+  border: 1px solid rgba(121, 194, 255, 0.4);
+  background: rgba(121, 194, 255, 0.12);
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 150ms ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.audio-button:hover {
+  background: rgba(121, 194, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+.audio-button.stop {
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+.audio-button.stop:hover {
+  background: rgba(239, 68, 68, 0.35);
+}
+
+.unsupported-speech {
+  font-size: 0.8rem;
+  color: #91a9bf;
+  font-style: italic;
+}
+
+/* Contextual Safety Banner */
+.safety-banner {
+  background: rgba(220, 38, 38, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: 16px;
+  padding: 12px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  backdrop-filter: blur(8px);
+}
+
+.safety-badge {
+  color: #fca5a5;
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.safety-links {
+  display: flex;
+  gap: 10px;
+}
+
+.safety-pill {
+  color: #ffffff;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  transition: background 150ms ease;
+}
+
+.safety-pill:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.safety-pill.crisis {
+  background: rgba(239, 68, 68, 0.3);
+  border-color: rgba(248, 113, 113, 0.6);
+}
+
+/* 1-Tap Scenario Chips */
+.scenario-section {
+  display: grid;
+  gap: 8px;
+}
+
+.chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-button {
+  border: 1px solid rgba(121, 194, 255, 0.3);
+  background: rgba(121, 194, 255, 0.08);
+  color: #e2f1fd;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 150ms ease;
+}
+
+.chip-button:hover {
+  background: rgba(121, 194, 255, 0.22);
+  border-color: #79c2ff;
+  transform: translateY(-1px);
+}
+
+.chip-button.active {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #60a5fa;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(37, 99, 235, 0.4);
+}
+
+.optional-badge {
+  font-weight: 400;
+  color: #91a9bf;
+  font-size: 0.85rem;
+}
+
 @media (max-width: 700px) {
+  .safety-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .action-grid {
     grid-template-columns: 1fr;
   }
